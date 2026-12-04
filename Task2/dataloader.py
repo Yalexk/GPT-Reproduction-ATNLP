@@ -4,7 +4,7 @@ from datasets import load_dataset
 from torch.utils.data import Dataset, DataLoader
 from bpe import BPETokenizer 
 
-SEQ_LEN, BATCH_SIZE = 256, 64
+SEQ_LEN, BATCH_SIZE = 256, 32
 TRAIN_PT, VAL_PT = "train_ids.pt", "val_ids.pt"
 
 tokenizer = BPETokenizer.load("bpe_merges.json")

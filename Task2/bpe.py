@@ -5,6 +5,7 @@ from collections import Counter
 import json
 
 EOS_TOKEN = "<|eos|>"
+SEQ_LEN = 256
 
 class BPETokenizer:
     def __init__(self):
@@ -16,7 +17,7 @@ class BPETokenizer:
         self.merges = {}
 
         # map token ids to bytes
-        self.vocab = {i: bytes([i]) for i in range(256)}
+        self.vocab = {i: bytes([i]) for i in range(SEQ_LEN)}
 
         # id of the eos token
         self.eos_id = None 
@@ -29,7 +30,7 @@ class BPETokenizer:
         words = self._pretokenize(texts)
 
         # merge until the vocabulary size is reached (-1 to account for eos token)
-        for new_id in range(256, vocab_size - 1):
+        for new_id in range(SEQ_LEN, vocab_size - 1):
             # count the occurences of token pairs
             pairs = self._get_pair_counts(words)
 
@@ -50,7 +51,7 @@ class BPETokenizer:
             self.vocab[new_id] = self.vocab[most_common[0]] + self.vocab[most_common[1]]
 
         # after merging is complete add the end of sequence token
-        self.eos_id = 256 + len(self.merges)
+        self.eos_id = SEQ_LEN + len(self.merges)
         self.vocab[self.eos_id] = EOS_TOKEN.encode("utf-8")
 
 
@@ -160,7 +161,7 @@ class BPETokenizer:
             for a, b, new_id in json.load(f):  # in order, so both parts exist before the merge
                 tok.merges[(a, b)] = new_id
                 tok.vocab[new_id] = tok.vocab[a] + tok.vocab[b]
-        tok.eos_id = 256 + len(tok.merges)
+        tok.eos_id = SEQ_LEN + len(tok.merges)
         tok.vocab[tok.eos_id] = EOS_TOKEN.encode("utf-8")
         return tok
 
