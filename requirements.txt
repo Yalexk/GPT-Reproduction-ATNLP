@@ -1,0 +1,8 @@
+torch
+datasets
+regex
+numpy
+matplotlib
+seaborn
+ipykernel
+jupyter
