@@ -1,1 +1,4 @@
 .venv
+# rebuilt automatically by Task2/dataloader.py (~10 s)
+Task2/all_ids.pt
+__pycache__/
