@@ -10,7 +10,7 @@ SEQ_LEN, BATCH_SIZE = 256, 32
 HERE = os.path.dirname(os.path.abspath(__file__))
 ALL_PT = os.path.join(HERE, "all_ids.pt")
 
-tokenizer = BPETokenizer.load(os.path.join(HERE, "bpe_merges.json"))
+tokenizer = BPETokenizer.load(os.path.join(HERE, "..", "Task3", "bpe_merges.json"))  # merges file lives in Task3
 VOCAB_SIZE = tokenizer.eos_id + 1  # use this for the embedding / output layer
 
 # keep the rows in their original order: consecutive rows are lines of the same conversation or book,
