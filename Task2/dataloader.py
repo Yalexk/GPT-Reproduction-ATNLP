@@ -1,24 +1,24 @@
 import os
+import hashlib
 import torch
-from datasets import load_dataset
 from torch.utils.data import Dataset, DataLoader
 from bpe import BPETokenizer
+from split import train_ds, val_ds  # the shared 95/5 text split, also used to train the tokenizer
 
 SEQ_LEN, BATCH_SIZE = 256, 32
 
 # file paths next to this script, so importing it from another folder (Task3) finds the same files
 HERE = os.path.dirname(os.path.abspath(__file__))
-ALL_PT = os.path.join(HERE, "all_ids.pt")
+TRAIN_PT = os.path.join(HERE, "train_ids.pt")
+VAL_PT = os.path.join(HERE, "val_ids.pt")
+MERGES = os.path.join(HERE, "..", "Task3", "bpe_merges.json")  # merges file lives in Task3
 
-tokenizer = BPETokenizer.load(os.path.join(HERE, "..", "Task3", "bpe_merges.json"))  # merges file lives in Task3
+tokenizer = BPETokenizer.load(MERGES)
 VOCAB_SIZE = tokenizer.eos_id + 1  # use this for the embedding / output layer
 
-# keep the rows in their original order: consecutive rows are lines of the same conversation or book,
-# so a 256-token block of them gives the model real context to learn from.
-# (train_test_split shuffles the rows, which mixed unrelated lines into every block)
-ds = load_dataset("BabyLM-community/BabyLM-2026-Strict-Small")["train"]
-
-# encode a split into one flat int16 tensor and separate the rows by a new line
+# encode a split into one flat int16 tensor and separate the rows by a new line.
+# the rows stay in their original order: consecutive rows are lines of the same conversation or book,
+# so a 256-token block of them gives the model real context to learn from
 def encode_split(split):
     ids = []
     for batch in split.iter(batch_size=10_000): # read rows in batches of 10,000
@@ -27,19 +27,21 @@ def encode_split(split):
     assert max(ids) < 32768, "vocab too large for int16" # sanity check incase int16 is too small for vocab
     return torch.tensor(ids, dtype=torch.int16)
 
-# tokenize the whole dataset once, in its original order, and going forward reuse the cached file
-if os.path.exists(ALL_PT):
-    all_ids = torch.load(ALL_PT)
-else:
-    all_ids = encode_split(ds)
-    torch.save(all_ids, ALL_PT)
+# tokenize each half once and reuse the cached file going forward. The cache remembers which
+# tokenizer made it, so after retraining the tokenizer the ids are rebuilt instead of reused
+MERGES_SHA = hashlib.sha256(open(MERGES, "rb").read()).hexdigest()
 
-# 95/5 train test split with random seed 42, on the 256-token blocks (not on the rows),
-# so validation blocks are stretches of real text like the training blocks
-n_blocks = (len(all_ids) - 1) // SEQ_LEN
-perm = torch.randperm(n_blocks, generator=torch.Generator().manual_seed(42))
-n_val = round(0.05 * n_blocks)
-val_blocks, train_blocks = perm[:n_val], perm[n_val:]
+def load_or_encode(path, split):
+    if os.path.exists(path):
+        cached = torch.load(path)
+        if cached["merges_sha256"] == MERGES_SHA:
+            return cached["ids"]
+    ids = encode_split(split)
+    torch.save({"ids": ids, "merges_sha256": MERGES_SHA}, path)
+    return ids
+
+train_ids = load_or_encode(TRAIN_PT, train_ds)  # training text only
+val_ids = load_or_encode(VAL_PT, val_ds)        # validation text only (never seen by the tokenizer)
 
 # Pack the dataset into non overlapping blocks of SEQ_LEN tokens
 class PackedDataset(Dataset):
@@ -67,7 +69,8 @@ class PackedDataset(Dataset):
         # return the pair of shape (SEQ_LEN,)
         return x, y
 
-train_dl = DataLoader(PackedDataset(all_ids, blocks=train_blocks), batch_size=BATCH_SIZE,
+# blocks are shuffled every epoch for training (the text inside each block keeps its order)
+train_dl = DataLoader(PackedDataset(train_ids), batch_size=BATCH_SIZE,
                       shuffle=True, drop_last=True)
-val_dl   = DataLoader(PackedDataset(all_ids, blocks=val_blocks), batch_size=BATCH_SIZE,
+val_dl   = DataLoader(PackedDataset(val_ids), batch_size=BATCH_SIZE,
                       shuffle=False)
