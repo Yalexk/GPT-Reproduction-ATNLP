@@ -1,5 +1,4 @@
 import os
-import hashlib
 import torch
 from torch.utils.data import Dataset, DataLoader
 from bpe import BPETokenizer
@@ -9,8 +8,6 @@ SEQ_LEN, BATCH_SIZE = 256, 32
 
 # file paths next to this script, so importing it from another folder (Task3) finds the same files
 HERE = os.path.dirname(os.path.abspath(__file__))
-TRAIN_PT = os.path.join(HERE, "train_ids.pt")
-VAL_PT = os.path.join(HERE, "val_ids.pt")
 MERGES = os.path.join(HERE, "..", "Task3", "bpe_merges.json")  # merges file lives in Task3
 
 tokenizer = BPETokenizer.load(MERGES)
@@ -27,21 +24,9 @@ def encode_split(split):
     assert max(ids) < 32768, "vocab too large for int16" # sanity check incase int16 is too small for vocab
     return torch.tensor(ids, dtype=torch.int16)
 
-# tokenize each half once and reuse the cached file going forward. The cache remembers which
-# tokenizer made it, so after retraining the tokenizer the ids are rebuilt instead of reused
-MERGES_SHA = hashlib.sha256(open(MERGES, "rb").read()).hexdigest()
-
-def load_or_encode(path, split):
-    if os.path.exists(path):
-        cached = torch.load(path)
-        if cached["merges_sha256"] == MERGES_SHA:
-            return cached["ids"]
-    ids = encode_split(split)
-    torch.save({"ids": ids, "merges_sha256": MERGES_SHA}, path)
-    return ids
-
-train_ids = load_or_encode(TRAIN_PT, train_ds)  # training text only
-val_ids = load_or_encode(VAL_PT, val_ds)        # validation text only (never seen by the tokenizer)
+# tokenize each half (about 7 s for both, so nothing is cached: the ids always match the current tokenizer)
+train_ids = encode_split(train_ds)  # training text only
+val_ids = encode_split(val_ds)      # validation text only (never seen by the tokenizer)
 
 # Pack the dataset into non overlapping blocks of SEQ_LEN tokens
 class PackedDataset(Dataset):

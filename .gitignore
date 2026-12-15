@@ -1,6 +1,2 @@
 .venv
-# token ids, rebuilt automatically by Task2/dataloader.py
-Task2/train_ids.pt
-Task2/val_ids.pt
-Task2/all_ids.pt
 __pycache__/
