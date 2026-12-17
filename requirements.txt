@@ -6,3 +6,5 @@ matplotlib
 seaborn
 ipykernel
 jupyter
+pandas
+tqdm

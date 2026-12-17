@@ -1,2 +1,5 @@
 .venv
 __pycache__/
+blimp_cache/
+blimp_results/
+blimp-*.zip

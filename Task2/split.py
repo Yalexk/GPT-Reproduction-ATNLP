@@ -1,20 +1,7 @@
-"""One shared 95/5 split of BabyLM, made on the TEXT, before any tokenization.
+"""The shared 95/5 train/validation split of BabyLM, made on the text before tokenization.
 
-The split is drawn ONCE and saved in split.json (the first time this file is imported, or with
-python split.py). Both the tokenizer (bpe_tokenizer.ipynb trains on
-the training rows only) and the dataloader (dataloader.py builds the training and validation blocks)
-read that file, so the tokenizer never sees a line of the text the GPT is validated on.
-
-How the split is drawn (python split.py):
-  1. keep the rows in their original order (consecutive rows are lines of the same conversation or book)
-  2. cut them into pieces of PIECE_ROWS consecutive rows
-  3. pick a random 5% of the pieces for validation (seed SEED); the other 95% are for training
-Rows are never shuffled: inside a piece and across pieces they stay in document order. Large pieces
-also keep most validation text far away from training text (BabyLM has no document labels, so this
-is the closest we get to holding out whole conversations or books).
-
-To draw a different split (e.g. another seed): change the settings below, run  python split.py
-(it overwrites split.json), then retrain the tokenizer and the GPT.
+Rows stay in document order, are cut into pieces of 1,000 rows, and a random 5% of the pieces (seed 42) is
+held out. The split is saved in split.json; run  python split.py  to draw it again.
 """
 import json
 import os

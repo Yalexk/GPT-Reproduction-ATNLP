@@ -1,0 +1,7 @@
+torch
+datasets
+regex
+numpy
+matplotlib
+pandas
+tqdm

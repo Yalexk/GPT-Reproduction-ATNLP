@@ -1,10 +1,6 @@
-"""transformer.py -- GPT-2 for ATNLP Assignment 2, part 1 (the model).
+"""GPT-2 (pre-LN) for ATNLP Assignment 2, built from the course boilerplate.
 
-Usage example:
-    from transformer import GPT2
-    model = GPT2(vocab_size=8000, emb_dim=512, num_layers=4, num_heads=8, dropout=0.1, max_len=256)
-    logits = model(ids, mask)   # ids (B, T), with T <= max_len, mask None or (B, 1, 1, T), where 1 = real token
-                                # logits (B, T, vocab_size), no softmax
+Usage: model = GPT2(vocab_size=8000, emb_dim=512, num_layers=4, num_heads=8, dropout=0.1, max_len=256)
 """
 
 
