@@ -1,0 +1,20 @@
+{
+  "commit": "3e56b06fcabca9b30822fc66435fca6b1aa40bb1",
+  "epoch": 1,
+  "checkpoint": "a6a85f4e2c87c43482c9d10772b9ae99182faab43f8383461285fc7001e9f73e",
+  "tokenizer": "4c930eb5b0e831788744e35525bd35d2fb43bda50391c920dc18ed6cfbbcd028",
+  "model_code": "4d73e17fba1741a95485407b02e30fa6eb9f9841574a872a56dad5f24c6c79e7",
+  "config": {
+    "vocab_size": 8000,
+    "emb_dim": 512,
+    "num_layers": 4,
+    "num_heads": 8,
+    "dropout": 0.1,
+    "max_len": 256
+  },
+  "prefix": [
+    10
+  ],
+  "bpe": "8fe3c0daa39e90bc099a939e2e7d6fc3a59908143e1d8d2c607351954ed2ef60",
+  "encoding": "Alex BPE, case preserved, newline context, no appended EOS"
+}
