@@ -5,7 +5,7 @@ tokenizer, then evaluated on training/validation loss (Experiment 1) and BLiMP (
 
 ## Setup
 
-Python 3.11+. Run all commands from this folder (the folder containing this README); the scripts find
+Python 3.11+. Run all commands from this folder (the folder containing this README), the scripts find
 each other's files through paths relative to themselves.
 
 ```bash
@@ -41,15 +41,31 @@ Steps 3 and 4 overwrite the included tokenizer and models. If you change the spl
 
 ## Files
 
+Code:
+
 | File | Contents |
 |---|---|
 | `Task1/transformer.py` | The model: `MultiHeadAttention`, `TransformerBlock`, `initialize_gpt2_weights`, `GPT2` |
+| `Task1/sanity_checks.py` | The boilerplate notebook's two tests on our model |
 | `Task2/split.py` | The train/validation split: rows kept in document order, cut into pieces of 1,000 rows, a random 5% of pieces (seed 42) held out. Done on the text, so the tokenizer never sees validation text |
 | `Task2/bpe.py` | Our byte-level BPE tokenizer: GPT-2 pre-tokenization regex, 256 bytes + 7,743 merges + `<\|eos\|>` = 8,000 ids |
+| `Task2/train_tokenizer.py` | Trains `bpe.py` on the training text and saves the merges |
 | `Task2/dataloader.py` | Joins the rows with newlines into one token stream per split and cuts it into consecutive 256-token blocks (targets shifted by one). No text is truncated or padded: long rows continue in the next block |
 | `Task3/pretrain.py` | Training loop with the assignment's hyperparameters; validation every 500 steps |
 | `Task3/plot_loss.py` | Draws the loss curves for the first epoch and for all 10 epochs |
 | `Task3/blimp_eval.py` | Scores each sentence as the sum of its token log-probabilities, with a newline token as context so the first word is scored too. A pair is correct if the good sentence scores strictly higher. Accuracy is averaged per term, then over the 13 terms. Interrupted runs resume from `Task3/blimp_cache/` |
+
+Trained files and data (all produced by the steps above):
+
+| File | Contents | Made by |
+|---|---|---|
+| `Task2/split.json` | Which 55 of the 1,105 pieces of 1,000 rows are held out for validation | step 2 |
+| `Task3/bpe_merges.json` | The trained tokenizer: its 7,743 merges, in order | step 3 |
+| `Task3/gpt2_babylm_epoch1.pt` | Model weights after 1 epoch (BLiMP "epoch 1") | step 4 |
+| `Task3/gpt2_babylm_final.pt` | Model weights after 10 epochs (BLiMP "epoch 10") | step 4 |
+| `Task3/gpt2_babylm_best.pt` | Model weights with the lowest validation loss; in our run that is the last step, so the same weights as `gpt2_babylm_final.pt` | step 4 |
+| `Task3/loss_history.json` | Training loss at every step, validation loss every 500 steps | step 4 |
+| `Task3/results/` | Our results for both experiments (listed under [Results](#results)) | steps 5–6 |
 
 Hyperparameters (fixed by the assignment): embedding 512, 4 layers, 8 heads, context 256, dropout 0.1,
 vocabulary 8,000, Adam with learning rate 3e-4, batch 32, gradient clipping 1.0, seed 42, 5% validation.
